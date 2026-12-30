@@ -9,20 +9,19 @@ const steps = [
 
 export default function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="w">
-      <div className="text-center mb-16">
+    <section className="dark" id="h">
+      <div className="w">
         <div className="lab">03 / How it works</div>
         <h2>From move-in to billed.</h2>
-        <p className="m mt-4">Four simple steps. No new spreadsheet to set up.</p>
-      </div>
-
-      <div className="g">
-        {steps.map(([title, desc]) => (
-          <div key={title} className="c tilt">
-            <h3>{title}</h3>
-            <p className="m">{desc}</p>
-          </div>
-        ))}
+        <p className="m">Four simple steps. No new spreadsheet to set up.</p>
+        <div className="g">
+          {steps.map(([title, desc]) => (
+            <div key={title} className="c">
+              <h3>{title}</h3>
+              <p className="m">{desc}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

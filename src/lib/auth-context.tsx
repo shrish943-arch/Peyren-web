@@ -12,6 +12,12 @@ interface AuthContextValue {
   signUp: (email: string, password: string, full_name: string, role: 'owner' | 'tenant') => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   signInWithGoogle: () => Promise<{ error: any }>;
+  createProfile: (profile: {
+    id: string;
+    role: 'owner' | 'tenant';
+    full_name: string;
+    email: string;
+  }) => Promise<{ error: any }>;
   updateProfile: (updates: Partial<UserProfile>) => Promise<{ error: any }>;
   refreshProfile: () => Promise<void>;
 }
@@ -24,6 +30,7 @@ const AuthContext = createContext<AuthContextValue>({
   signUp: async () => ({ error: null }),
   signOut: async () => {},
   signInWithGoogle: async () => ({ error: null }),
+  createProfile: async () => ({ error: null }),
   updateProfile: async () => ({ error: null }),
   refreshProfile: async () => {},
 });
@@ -112,6 +119,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error };
   };
 
+  const createProfile = async (profile: {
+    id: string;
+    role: 'owner' | 'tenant';
+    full_name: string;
+    email: string;
+  }) => {
+    if (!user) return { error: new Error('Not authenticated') };
+    const client = getSupabase();
+    if (!client) return { error: new Error('Supabase not configured') };
+    const { error } = await client.from('user_profiles').insert({
+      id: profile.id,
+      role: profile.role,
+      full_name: profile.full_name,
+      email: profile.email,
+    });
+    if (!error) {
+      setProfile({
+        id: profile.id,
+        email: profile.email,
+        full_name: profile.full_name,
+        role: profile.role,
+      });
+    }
+    return { error };
+  };
+
   const updateProfile = async (updates: Partial<UserProfile>) => {
     if (!user) return { error: new Error('Not authenticated') };
     const client = getSupabase();
@@ -127,7 +160,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signIn, signUp, signOut, signInWithGoogle, updateProfile, refreshProfile }}>
+    <AuthContext.Provider value={{ user, profile, loading, signIn, signUp, signOut, signInWithGoogle, createProfile, updateProfile, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );

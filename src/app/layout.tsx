@@ -42,8 +42,10 @@ export default function RootLayout({
       <body className={inter.className}>
         <ThemeProvider>
           <AuthProvider>
-            {children}
-            <Toaster position="bottom-right" richColors />
+            <div id="v">
+              {children}
+              <Toaster position="bottom-right" richColors />
+            </div>
           </AuthProvider>
         </ThemeProvider>
       </body>

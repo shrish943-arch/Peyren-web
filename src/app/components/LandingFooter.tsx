@@ -40,7 +40,7 @@ export default function LandingFooter() {
       <div className="w" style={{ color: '#d9c3b0', marginTop: '40px' }}>© 2026 Peyren</div>
       <div className="big" aria-hidden="true">
         {[...'peyren'].map((l, i) => (
-          <span key={l} style={{ animationDelay: `${i * 0.18}s` }}>
+          <span key={i} style={{ animationDelay: `${i * 0.18}s` }}>
             {l}
           </span>
         ))}
