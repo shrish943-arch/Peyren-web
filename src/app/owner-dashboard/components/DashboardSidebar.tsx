@@ -12,27 +12,27 @@ const navGroups = [
   {
     label: 'Overview',
     items: [
-      { id: 'nav-dashboard', icon: LayoutDashboard, label: 'Dashboard', href: '/owner-dashboard' },
+      { id: 'nav-dashboard', icon: LayoutDashboard, label: 'Dashboard', href: '/owner-dashboard', exists: true },
     ],
   },
   {
     label: 'Property',
     items: [
-      { id: 'nav-buildings', icon: Building2, label: 'Buildings', href: '/owner-dashboard/buildings' },
+      { id: 'nav-buildings', icon: Building2, label: 'Buildings', href: '/owner-dashboard/buildings', exists: false },
     ],
   },
   {
     label: 'Tenants',
     items: [
-      { id: 'nav-requests', icon: ClipboardList, label: 'Requests', href: '/owner-dashboard/requests' },
-      { id: 'nav-tenants', icon: Users, label: 'Tenants', href: '/owner-dashboard/tenants' },
-      { id: 'nav-messages', icon: MessageCircle, label: 'Messages', href: '/owner-dashboard/messages' },
+      { id: 'nav-requests', icon: ClipboardList, label: 'Requests', href: '/owner-dashboard/requests', exists: false },
+      { id: 'nav-tenants', icon: Users, label: 'Tenants', href: '/owner-dashboard/tenants', exists: false },
+      { id: 'nav-messages', icon: MessageCircle, label: 'Messages', href: '/owner-dashboard/messages', exists: false },
     ],
   },
   {
     label: 'Finance',
     items: [
-      { id: 'nav-billing', icon: Receipt, label: 'Billing', href: '/owner-dashboard/billing' },
+      { id: 'nav-billing', icon: Receipt, label: 'Billing', href: '/owner-dashboard/billing', exists: false },
     ],
   },
 ];
@@ -86,17 +86,20 @@ export default function DashboardSidebar({ mobileOpen, onMobileClose, onOpenSett
               return (
                 <Link
                   key={item.id}
-                  href={item.href}
-                  onClick={onMobileClose}
+                  href={item.exists ? item.href : '#'}
+                  onClick={item.exists ? onMobileClose : undefined}
                   title={!expanded ? item.label : undefined}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 transition-all duration-150
-                    ${active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}
+                    ${!item.exists ? 'text-muted-foreground/50 cursor-not-allowed' : active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}
                   `}
                 >
                   <div className="flex-shrink-0"><item.icon size={17} /></div>
                   <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-250 ${expanded ? 'opacity-100 w-auto' : 'opacity-0 w-0'}`}>
                     {item.label}
                   </span>
+                  {!item.exists && (
+                    <span className="ml-auto text-[10px] text-muted-foreground/50 whitespace-nowrap">Coming soon</span>
+                  )}
                 </Link>
               );
             })}

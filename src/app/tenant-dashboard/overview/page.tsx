@@ -30,7 +30,7 @@ export default function OverviewPage() {
       }
 
       const [tRes] = await Promise.all([
-        client.from('tenants').select('*').eq('auth_user_id', authUserId).single(),
+        client.from('tenants').select('*').eq('auth_user_id', authUserId).maybeSingle(),
       ]) as any;
 
       if (tRes.error) setError(tRes.error.message);
@@ -44,13 +44,8 @@ export default function OverviewPage() {
             .select('*')
             .eq('tenant_id', tRes.data.id)
             .eq('status', 'active')
-            .single(),
+            .maybeSingle(),
           client.from('flats').select('*').eq('id', tRes.data.flat_id).single(),
-          client
-            .from('buildings')
-            .select('*')
-            .eq('id', (tRes.data as any).building_id)
-            .single(),
           client
             .from('bills')
             .select('*')
@@ -67,7 +62,6 @@ export default function OverviewPage() {
 
         if (tenRes.error) setError(tenRes.error.message);
         if (fRes.error) setError(fRes.error.message);
-        if (bRes.error) setError(bRes.error.message);
         if (billRes.error) setError(billRes.error.message);
         if (meterRes.error) setError(meterRes.error.message);
 
@@ -82,7 +76,6 @@ export default function OverviewPage() {
           if (!b2Res.error && b2Res.data) setBuilding(b2Res.data);
         } else if (!fRes.error && fRes.data) {
           setFlat(fRes.data);
-          if (!bRes.error && bRes.data) setBuilding(bRes.data);
         }
         if (!billRes.error && billRes.data?.[0]) setElectricityDue(billRes.data[0]);
         if (!billRes.error) {
@@ -129,7 +122,7 @@ export default function OverviewPage() {
         </div>
         <div className="rounded-xl border border-background p-6 bg-card">
           <p className="text-muted-foreground">
-            No flat is linked to your account yet. Please ask your owner to approve your join request.
+            You haven't joined a flat yet. Please ask your owner to approve your join request.
           </p>
         </div>
       </div>
