@@ -19,7 +19,8 @@ export default function PhoneInput({ value, onChange, placeholder = '+91 XXXXX X
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && e.target.value.length <= 4) {
+    const target = e.target as HTMLInputElement;
+    if (e.key === 'Backspace' && target.value.length <= 4) {
       e.preventDefault();
     }
   };

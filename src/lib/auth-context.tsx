@@ -126,7 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string;
   }) => {
     if (!user) return { error: new Error('Not authenticated') };
-    const client = getSupabase();
+    const client = getSupabase() as any;
     if (!client) return { error: new Error('Supabase not configured') };
     const { error } = await client.from('user_profiles').insert({
       id: profile.id,
@@ -147,7 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = async (updates: Partial<UserProfile>) => {
     if (!user) return { error: new Error('Not authenticated') };
-    const client = getSupabase();
+    const client = getSupabase() as any;
     if (!client) return { error: new Error('Supabase not configured') };
     const { error } = await client
       .from('user_profiles')

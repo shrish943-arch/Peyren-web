@@ -8,11 +8,11 @@ import { useAuth } from '@/lib/auth-context';
 import { LogOut, LayoutDashboard, FileText, Receipt, MessageCircle, Settings } from 'lucide-react';
 
 const navItems = [
-  { id: 'nav-overview', icon: LayoutDashboard, label: 'Overview', href: '/tenant-dashboard' },
-  { id: 'nav-reading', icon: FileText, label: 'Send reading', href: '/tenant-dashboard/reading' },
-  { id: 'nav-bills', icon: Receipt, label: 'Bill history', href: '/tenant-dashboard/bills' },
-  { id: 'nav-chat', icon: MessageCircle, label: 'Chat', href: '/tenant-dashboard/chat' },
-  { id: 'nav-settings', icon: Settings, label: 'Settings', href: '/tenant-dashboard/settings' },
+  { id: 'nav-overview', icon: LayoutDashboard, label: 'Overview', href: '/tenant-dashboard', exists: true },
+  { id: 'nav-reading', icon: FileText, label: 'Send reading', href: '/tenant-dashboard/reading', exists: false },
+  { id: 'nav-bills', icon: Receipt, label: 'Bill history', href: '/tenant-dashboard/bills', exists: false },
+  { id: 'nav-chat', icon: MessageCircle, label: 'Chat', href: '/tenant-dashboard/chat', exists: false },
+  { id: 'nav-settings', icon: Settings, label: 'Settings', href: '/tenant-dashboard/settings', exists: false },
 ];
 
 interface Props {
@@ -63,17 +63,20 @@ export default function TenantSidebar({ mobileOpen, onMobileClose, onOpenSetting
           return (
             <Link
               key={item.id}
-              href={item.href}
-              onClick={onMobileClose}
+              href={item.exists ? item.href : '#'}
+              onClick={item.exists ? onMobileClose : undefined}
               title={!expanded ? item.label : undefined}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 transition-all duration-150
-                ${active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}
+                ${!item.exists ? 'text-muted-foreground/50 cursor-not-allowed' : active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}
               `}
             >
               <div className="flex-shrink-0"><item.icon size={17} /></div>
               <span className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-250 ${expanded ? 'opacity-100 w-auto' : 'opacity-0 w-0'}`}>
                 {item.label}
               </span>
+              {!item.exists && (
+                <span className="ml-auto text-[10px] text-muted-foreground/50 whitespace-nowrap">Coming soon</span>
+              )}
             </Link>
           );
         })}

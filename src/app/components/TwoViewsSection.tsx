@@ -34,7 +34,7 @@ export default function TwoViewsSection() {
       <p className="m">
         Owners and tenants sign in separately and see only what they need.
       </p>
-      <div className="seg vseg" className={isOwner ? '' : 't'}>
+      <div className={`seg vseg ${isOwner ? '' : 't'}`}>
         {['Owner', 'Tenant'].map((r) => (
           <button
             key={r}

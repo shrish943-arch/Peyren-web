@@ -13,8 +13,8 @@ export function getSupabase() {
   return supabaseInstance;
 }
 
-export const supabase = new Proxy({}, {
-  get(_target, prop: string) {
+export const supabase = new Proxy({} as any, {
+  get(_target, prop: string): any {
     const client = getSupabase();
     if (!client) {
       return (..._args: any[]) => {
@@ -22,6 +22,6 @@ export const supabase = new Proxy({}, {
         return Promise.resolve({ data: null, error: new Error('Supabase not configured') });
       };
     }
-    return client[prop as keyof ReturnType<typeof createClient>];
+    return (client as any)[prop];
   },
 });

@@ -12,6 +12,7 @@ export default function OverviewPage() {
   const [pendingBills, setPendingBills] = useState<Bill[]>([]);
   const [pendingRequests, setPendingRequests] = useState<JoinRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -28,10 +29,22 @@ export default function OverviewPage() {
 
       const [bRes, fRes, billRes, reqRes] = await Promise.all([
         client.from('buildings').select('*').eq('owner_id', ownerId),
-        client.from('flats').select('*, buildings!inner(owner_id)').eq('buildings.owner_id', ownerId),
-        client.from('bills').select('*, flats!inner(buildings!inner(owner_id))').eq('flats.buildings.owner_id', ownerId).eq('status', 'pending'),
+        client
+          .from('flats')
+          .select('*, floors!inner(buildings!inner(owner_id))')
+          .eq('floors.buildings.owner_id', ownerId),
+        client
+          .from('bills')
+          .select('*, flats!inner(floors!inner(buildings!inner(owner_id)))')
+          .eq('flats.floors.buildings.owner_id', ownerId)
+          .eq('status', 'pending'),
         client.from('join_requests').select('*').eq('status', 'pending'),
       ]);
+
+      if (bRes.error) setError(bRes.error.message);
+      if (fRes.error) setError(fRes.error.message);
+      if (billRes.error) setError(billRes.error.message);
+      if (reqRes.error) setError(reqRes.error.message);
 
       if (!bRes.error) setBuildings(bRes.data ?? []);
       if (!fRes.error) setFlats(fRes.data ?? []);
@@ -55,6 +68,16 @@ export default function OverviewPage() {
     );
   }
 
+  if (error) {
+    return (
+      <div className="p-6 lg:p-8 space-y-6">
+        <div className="rounded-xl border border-destructive p-6 bg-destructive/10">
+          <p className="text-sm text-destructive">Query failed: {error}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -62,9 +85,6 @@ export default function OverviewPage() {
           <p className="text-xs uppercase tracking-widest text-muted-foreground">
             Workspace › Overview
           </p>
-          <span className="inline-block mt-1 px-2 py-0.5 rounded text-xs border border-border">
-            December 2026
-          </span>
         </div>
       </div>
 
@@ -129,7 +149,9 @@ export default function OverviewPage() {
               </thead>
               <tbody>
                 {buildings.map((b) => {
-                  const buildingFlats = flats.filter((f) => f.id.toString().includes(b.id));
+                  const buildingFlats = (flats as any[]).filter(
+                    (f) => f.floors?.buildings?.id === b.id
+                  );
                   const occ = buildingFlats.filter((f) => f.status === 'occupied').length;
                   const pending = pendingBills.filter((bill) => bill.flat_id && buildingFlats.some((f) => f.id === bill.flat_id)).length;
                   return (

@@ -7,7 +7,7 @@ import { ArrowRight } from 'lucide-react';
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const { user, profile, createProfile, refreshProfile } = useAuth();
+  const { user, profile, createProfile, refreshProfile, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [choosingRole, setChoosingRole] = useState(false);
@@ -23,6 +23,9 @@ export default function AuthCallbackPage() {
   }, []);
 
   useEffect(() => {
+    // Wait until the auth session and profile have finished loading before deciding anything.
+    if (authLoading) return;
+
     const handleAuth = async () => {
       try {
         await refreshProfile();
@@ -45,9 +48,10 @@ export default function AuthCallbackPage() {
     };
 
     handleAuth();
-  }, [user, profile, refreshProfile, router]);
+  }, [authLoading, user, profile, refreshProfile, router]);
 
   const handleChooseRole = async (r: 'owner' | 'tenant') => {
+    if (!user) return;
     setRole(r);
     setError('');
     setInserting(true);
@@ -97,6 +101,21 @@ export default function AuthCallbackPage() {
   }
 
   if (choosingRole) {
+    if (!user) {
+      return (
+        <div className="auth">
+          <div className="dark">
+            <a href="/" className="logo" style={{ textDecoration: 'none', color: '#fdf3e6' }}>
+              <i>▥</i>peyren
+            </a>
+            <div>
+              <div className="lab">Sign in required</div>
+              <h1 style={{ fontSize: '34px', marginBlock: '20px 8px' }}>Please sign in again.</h1>
+            </div>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="auth">
         <div className="dark">

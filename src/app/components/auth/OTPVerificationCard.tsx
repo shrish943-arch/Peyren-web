@@ -2,7 +2,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-context';
-import { formatINR } from '@/lib/format';
 import PhoneInput from './PhoneInput';
 import OTPInput from './OTPInput';
 import { Phone, CheckCircle2, AlertCircle, Loader2, Clock, Send } from 'lucide-react';

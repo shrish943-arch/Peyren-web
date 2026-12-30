@@ -14,6 +14,7 @@ export default function OverviewPage() {
   const [rentPaid, setRentPaid] = useState<boolean>(false);
   const [latestReading, setLatestReading] = useState<ElectricityMeter | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -30,12 +31,20 @@ export default function OverviewPage() {
 
       const [tRes] = await Promise.all([
         client.from('tenants').select('*').eq('auth_user_id', authUserId).single(),
-      ]);
+      ]) as any;
+
+      if (tRes.error) setError(tRes.error.message);
 
       if (!tRes.error && tRes.data) {
         setTenant(tRes.data);
 
-        const [fRes, bRes, billRes, meterRes] = await Promise.all([
+        const [tenRes, fRes, bRes, billRes, meterRes] = await Promise.all([
+          client
+            .from('tenancies')
+            .select('*')
+            .eq('tenant_id', tRes.data.id)
+            .eq('status', 'active')
+            .single(),
           client.from('flats').select('*').eq('id', tRes.data.flat_id).single(),
           client
             .from('buildings')
@@ -46,7 +55,6 @@ export default function OverviewPage() {
             .from('bills')
             .select('*')
             .eq('tenant_id', tRes.data.id)
-            .eq('status', 'pending')
             .order('created_at', { ascending: false })
             .limit(1),
           client
@@ -55,18 +63,31 @@ export default function OverviewPage() {
             .eq('flat_id', tRes.data.flat_id)
             .order('submitted_at', { ascending: false })
             .limit(1),
-        ]);
+        ]) as any;
 
-        if (!fRes.error && fRes.data) {
+        if (tenRes.error) setError(tenRes.error.message);
+        if (fRes.error) setError(fRes.error.message);
+        if (bRes.error) setError(bRes.error.message);
+        if (billRes.error) setError(billRes.error.message);
+        if (meterRes.error) setError(meterRes.error.message);
+
+        if (!tenRes.error && tenRes.data) {
+          const [f2Res, b2Res] = await Promise.all([
+            client.from('flats').select('*').eq('id', tenRes.data.flat_id).single(),
+            client.from('buildings').select('*').eq('id', tenRes.data.building_id).single(),
+          ]) as any;
+          if (f2Res.error) setError(f2Res.error.message);
+          if (b2Res.error) setError(b2Res.error.message);
+          if (!f2Res.error && f2Res.data) setFlat(f2Res.data);
+          if (!b2Res.error && b2Res.data) setBuilding(b2Res.data);
+        } else if (!fRes.error && fRes.data) {
           setFlat(fRes.data);
-          if (!bRes.error && bRes.data) {
-            setBuilding(bRes.data);
-          }
+          if (!bRes.error && bRes.data) setBuilding(bRes.data);
         }
         if (!billRes.error && billRes.data?.[0]) setElectricityDue(billRes.data[0]);
         if (!billRes.error) {
-          const paid = billRes.data?.some((b) => b.status === 'paid');
-          setRentPaid(paid ?? false);
+          const latest = billRes.data?.[0];
+          setRentPaid(latest ? latest.status === 'paid' : false);
         }
         if (!meterRes.error && meterRes.data?.[0]) setLatestReading(meterRes.data[0]);
       }
@@ -81,6 +102,16 @@ export default function OverviewPage() {
     return (
       <div className="p-6 lg:p-8">
         <div className="animate-pulse">Loading…</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 lg:p-8 space-y-6">
+        <div className="rounded-xl border border-destructive p-6 bg-destructive/10">
+          <p className="text-sm text-destructive">Query failed: {error}</p>
+        </div>
       </div>
     );
   }
@@ -118,9 +149,11 @@ export default function OverviewPage() {
           <p className="text-xs uppercase tracking-widest text-muted-foreground">
             Workspace › Overview
           </p>
-          <span className="inline-block mt-1 px-2 py-0.5 rounded text-xs border border-border">
-            {readingMonth ?? 'December 2026'}
-          </span>
+          {readingMonth ? (
+            <span className="inline-block mt-1 px-2 py-0.5 rounded text-xs border border-border">
+              {String(readingMonth)}
+            </span>
+          ) : null}
         </div>
       </div>
 
