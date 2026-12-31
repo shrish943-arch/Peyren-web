@@ -97,7 +97,7 @@ export default function OverviewPage() {
             Here&rsquo;s what&rsquo;s happening across your properties this month.
           </p>
         </div>
-        <button className="btn">+ Add building</button>
+        <a className="btn" href="/owner-dashboard/buildings">+ Add building</a>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import SettingsPanel from '@/app/components/ui/SettingsPanel';
 import PhoneVerificationOnboarding from '@/app/components/auth/PhoneVerificationOnboarding';
@@ -13,6 +13,7 @@ const MENU = {
 
 export default function DashShell({ role, children }: { role: 'owner' | 'tenant'; children: React.ReactNode }) {
   const { profile, loading, signOut } = useAuth();
+  const path = usePathname();
   const router = useRouter();
   const [settings, setSettings] = useState(false);
   const home = `/${role}-dashboard`;
@@ -28,15 +29,17 @@ export default function DashShell({ role, children }: { role: 'owner' | 'tenant'
     <div className="dash">
       <nav className="dash-side" aria-label="Dashboard menu">
         <div className="dash-item dash-logo"><i>▥</i><span>peyren</span></div>
-        {MENU[role].map(([icon, label], i) =>
-          i === 0 ? (
-            <Link key={label} href={home} className="dash-item on"><i>{icon}</i><span>{label}</span></Link>
+        {MENU[role].map(([icon, label], i) => {
+          const href = i === 0 ? home : role === 'owner' && label === 'Buildings' ? `${home}/buildings` : '';
+          const on = i === 0 ? path === home || path.endsWith('/overview') : path === href;
+          return href ? (
+            <Link key={label} href={href} className={`dash-item ${on ? 'on' : ''}`}><i>{icon}</i><span>{label}</span></Link>
           ) : (
             <button key={label} type="button" className="dash-item" disabled title={`${label}: coming soon`}>
               <i>{icon}</i><span>{label} · soon</span>
             </button>
-          )
-        )}
+          );
+        })}
         <button type="button" className="dash-item dash-end" onClick={() => setSettings(true)}><i>⚙</i><span>Settings</span></button>
         <button type="button" className="dash-item" onClick={async () => { await signOut(); router.replace('/login'); }}><i>⇥</i><span>Log out</span></button>
       </nav>

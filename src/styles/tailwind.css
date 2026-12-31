@@ -1751,3 +1751,5 @@
 @keyframes inUp { from { transform: translateY(100%); } }
 @keyframes outDown { to { transform: translateY(30%) scale(.92); filter: brightness(.6); } }
 @keyframes inDown { from { transform: translateY(-100%); } }
+
+@media (min-width:601px){.dash-side{overflow:clip}}
