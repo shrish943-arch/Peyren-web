@@ -1739,3 +1739,15 @@
   .dash-end { margin-top: 0; }
   .dash-main { padding: 24px 18px; }
 }
+
+@media (min-width:601px){#v{zoom:1}.auth,.dash{min-height:100vh}.dash-side{height:100vh}}
+
+/* Slide between Log in and Create account */
+::view-transition-old(root) { animation-name: outUp; }
+::view-transition-new(root) { animation-name: inUp; box-shadow: 0 0 60px #0005; }
+[data-dir=down]::view-transition-old(root) { animation-name: outDown; }
+[data-dir=down]::view-transition-new(root) { animation-name: inDown; }
+@keyframes outUp { to { transform: translateY(-30%) scale(.92); filter: brightness(.6); } }
+@keyframes inUp { from { transform: translateY(100%); } }
+@keyframes outDown { to { transform: translateY(30%) scale(.92); filter: brightness(.6); } }
+@keyframes inDown { from { transform: translateY(-100%); } }

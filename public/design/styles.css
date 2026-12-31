@@ -68,3 +68,5 @@ section.cta{position:relative;overflow:hidden;isolation:isolate;padding-block:44
 section.w{padding-block:96px}@media(max-width:600px){section.w{padding-block:56px}}@media(min-width:801px){#f .g{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 @media (min-width:601px){#v{zoom:.85}.w{max-width:1400px}}
+
+@media (min-width:601px){#v{zoom:1}.auth,.dash{min-height:100vh}.dash-side{height:100vh}}

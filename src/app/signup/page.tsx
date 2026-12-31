@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { slide } from '@/lib/slide';
 import { useAuth } from '@/lib/auth-context';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
@@ -45,8 +46,7 @@ export default function SignupPage() {
   };
 
   const toLogin = () => {
-    document.documentElement.dataset.dir = 'down';
-    router.push('/login');
+    slide(router, '/login', 'down');
   };
 
   return (
