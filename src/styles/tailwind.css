@@ -1708,3 +1708,34 @@
 .auth > .dark .row > span:first-child { display: block; }
 .auth > .dark .row b { margin-right: 14px; }
 .form .btn { display: flex; align-items: center; justify-content: center; }
+
+/* Page size: a bit larger and wider on laptops */
+@media (min-width: 601px) {
+  #v { zoom: .85; }
+  .auth, .dash { min-height: calc(100vh / .85); }
+  .w { max-width: 1400px; }
+}
+
+/* Dashboards */
+.dash { display: flex; width: 100%; }
+.dash-side { position: sticky; top: 0; align-self: flex-start; flex: none; width: 76px; height: calc(100vh / .85); display: flex; flex-direction: column; gap: 6px; padding: 20px 12px; overflow: hidden; background: #281d15; color: #fdf3e6; white-space: nowrap; transition: width .3s; z-index: 20; }
+.dash-side:hover, .dash-side:focus-within { width: 230px; }
+.dash-item { display: flex; align-items: center; gap: 14px; flex: none; height: 46px; padding: 0 14px; border-radius: 10px; text-align: left; color: inherit; text-decoration: none; }
+.dash-item i { width: 24px; flex: none; font-style: normal; text-align: center; font-size: 18px; }
+.dash-item span { opacity: 0; transition: opacity .2s; }
+.dash-side:hover span, .dash-side:focus-within span { opacity: 1; }
+.dash-item.on, a.dash-item:hover, button.dash-item:not(:disabled):hover { background: #503528; }
+.dash-item:disabled { opacity: .5; cursor: default; }
+.dash-logo { font: 24px var(--font-fraunces), Georgia, serif; margin-bottom: 18px; }
+.dash-logo i { height: 30px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, #ff8a2a, #f4421c); }
+.dash-end { margin-top: auto; }
+.dash-main { flex: 1; min-width: 0; max-width: 1360px; margin-inline: auto; padding: 40px 48px; }
+.dash-main h1 { font: 400 36px/1.2 var(--font-fraunces), Georgia, serif; }
+.dash-main .bg-card { border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+@media (max-width: 600px) {
+  .dash { flex-direction: column; }
+  .dash-side, .dash-side:hover, .dash-side:focus-within { position: static; width: 100%; height: auto; flex-direction: row; overflow-x: auto; padding: 10px; }
+  .dash-item span { opacity: 1; font-size: 13px; }
+  .dash-end { margin-top: 0; }
+  .dash-main { padding: 24px 18px; }
+}
