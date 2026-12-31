@@ -16,17 +16,9 @@ const ThemeContext = createContext<ThemeContextValue>({
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
 
+  // The design is light only for now, so the computer's dark mode is ignored.
   useEffect(() => {
-    const saved = localStorage.getItem('theme') as Theme | null;
-    if (saved === 'dark' || saved === 'light') {
-      setTheme(saved);
-      applyTheme(saved);
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const resolved: Theme = prefersDark ? 'dark' : 'light';
-      setTheme(resolved);
-      applyTheme(resolved);
-    }
+    applyTheme('light');
   }, []);
 
   function applyTheme(t: Theme) {

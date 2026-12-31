@@ -1699,3 +1699,12 @@
     @apply text-xs font-semibold uppercase tracking-widest text-muted-foreground;
   }
 }
+/* Log in and sign up: match the approved design */
+.auth > .dark { background: #281d15; color: #fdf3e6; border-radius: 24px; }
+.auth > .dark .m { color: #d9c3b0; }
+.auth > .dark .lab, .auth > .dark .row b { color: #ffab80; }
+.auth > .dark .logo { color: #fdf3e6; }
+.auth > .dark .c { background: #38291f; border-color: #4d392b; }
+.auth > .dark .row > span:first-child { display: block; }
+.auth > .dark .row b { margin-right: 14px; }
+.form .btn { display: flex; align-items: center; justify-content: center; }
