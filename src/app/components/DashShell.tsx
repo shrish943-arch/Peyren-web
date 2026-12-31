@@ -31,7 +31,7 @@ export default function DashShell({ role, children }: { role: 'owner' | 'tenant'
         <div className="dash-item dash-logo"><i>▥</i><span>peyren</span></div>
         {MENU[role].map(([icon, label], i) => {
           const href = i === 0 ? home : role === 'owner' && label === 'Buildings' ? `${home}/buildings` : '';
-          const on = i === 0 ? path === home || path.endsWith('/overview') : path === href;
+          const on = i === 0 ? path === home || path.endsWith('/overview') : path.startsWith(href);
           return href ? (
             <Link key={label} href={href} className={`dash-item ${on ? 'on' : ''}`}><i>{icon}</i><span>{label}</span></Link>
           ) : (

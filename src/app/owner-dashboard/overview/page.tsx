@@ -31,7 +31,7 @@ export default function OverviewPage() {
         client.from('buildings').select('*').eq('owner_id', ownerId),
         client
           .from('flats')
-          .select('*, floors!inner(buildings!inner(owner_id))')
+          .select('*, floors!inner(buildings!inner(id, owner_id))')
           .eq('floors.buildings.owner_id', ownerId),
         client
           .from('bills')
@@ -97,7 +97,7 @@ export default function OverviewPage() {
             Here&rsquo;s what&rsquo;s happening across your properties this month.
           </p>
         </div>
-        <a className="btn" href="/owner-dashboard/buildings">+ Add building</a>
+        <a className="btn" href="/owner-dashboard/buildings?add=1">+ Add building</a>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -163,9 +163,9 @@ export default function OverviewPage() {
                       <td className="py-3">{occ} / {buildingFlats.length} flats</td>
                       <td className="py-3">{pending} pending</td>
                       <td className="py-3">
-                        <button className="text-xs text-foreground underline underline-offset-4 hover:text-primary">
+                        <a href="/owner-dashboard/buildings" className="text-xs text-foreground underline underline-offset-4 hover:text-primary">
                           View &rarr;
-                        </button>
+                        </a>
                       </td>
                     </tr>
                   );

@@ -1,5 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '@/lib/auth-context';
 import { getSupabase } from '@/lib/supabase';
@@ -22,6 +24,7 @@ function Input({ label, name, type = 'text' }: { label: string; name: string; ty
 
 export default function BuildingsPage() {
   const { profile } = useAuth();
+  const router = useRouter();
   const [list, setList] = useState<Building[] | null>(null);
   const [adding, setAdding] = useState('');
   const [saving, setSaving] = useState(false);
@@ -35,8 +38,12 @@ export default function BuildingsPage() {
       .eq('owner_id', profile.id)
       .order('created_at');
     if (error) setError(error.message);
-    else setList(data ?? []);
-  }, [profile]);
+    else if (data?.length === 1 && !window.location.search.includes('add')) router.replace(`/owner-dashboard/buildings/${data[0].id}`);
+    else {
+      setList(data ?? []);
+      if (window.location.search.includes('add')) setAdding('building');
+    }
+  }, [profile, router]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -74,20 +81,6 @@ export default function BuildingsPage() {
       if (error) throw error;
     });
 
-  const addFlat = (e: React.FormEvent<HTMLFormElement>, b: Building) =>
-    save(e, async (f, db) => {
-      const n = Number(f.floor);
-      if (b.floors.some((x) => x.flats.some((y) => y.flat_number === f.flat))) throw new Error(`Flat ${f.flat} already exists.`);
-      let floorId = b.floors.find((x) => x.floor_number === n)?.id;
-      if (!floorId) {
-        const { data, error } = await db.from('floors').insert({ building_id: b.id, floor_number: n }).select('id').single();
-        if (error) throw error;
-        floorId = data.id;
-      }
-      const { error } = await db.from('flats').insert({ floor_id: floorId, flat_number: f.flat, rent_amount: Number(f.rent), status: 'vacant' });
-      if (error) throw error;
-    });
-
   return (
     <DashboardLayout>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -111,37 +104,20 @@ export default function BuildingsPage() {
       {!list && !error && <p className="mt-6">Loading…</p>}
       {list?.length === 0 && <p className="bg-card mt-6">No buildings yet. Add your first one.</p>}
 
-      {list?.map((b) => (
-        <section key={b.id} className="bg-card mt-6" style={{ padding: 24 }}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+      <div className="clay-grid mt-6">
+        {list?.map((b) => {
+          const flats = b.floors.flatMap((x) => x.flats);
+          const full = flats.filter((x) => x.status === 'occupied').length;
+          return (
+            <Link key={b.id} href={`/owner-dashboard/buildings/${b.id}`} className="clay">
               <h3>{b.name}</h3>
-              <p>{b.address_line1}, {b.city} · ₹{b.rate_per_unit}/unit · Tenant join code <b>{b.building_code}</b></p>
-            </div>
-            <button className={btn} onClick={() => setAdding(adding === b.id ? '' : b.id)}>+ Add flat</button>
-          </div>
-          {adding === b.id && (
-            <form onSubmit={(e) => addFlat(e, b)} className="mt-4 grid gap-4 sm:grid-cols-4 items-end">
-              <Input label="Floor number" name="floor" type="number" />
-              <Input label="Flat number" name="flat" />
-              <Input label="Monthly rent (₹)" name="rent" type="number" />
-              <button className={btn} disabled={saving}>{saving ? 'Saving…' : 'Save flat'}</button>
-            </form>
-          )}
-          {[...b.floors].sort((x, y) => x.floor_number - y.floor_number).map((fl) => (
-            <div key={fl.id} className="mt-4">
-              <p className="font-semibold">Floor {fl.floor_number}</p>
-              {fl.flats.map((f) => (
-                <div key={f.id} className="flex justify-between border-b py-2">
-                  <span>Flat {f.flat_number}</span>
-                  <span>₹{Number(f.rent_amount).toLocaleString('en-IN')} · {f.status}</span>
-                </div>
-              ))}
-            </div>
-          ))}
-          {b.floors.length === 0 && <p className="mt-3">No flats yet.</p>}
-        </section>
-      ))}
+              <p>{b.address_line1}, {b.city}</p>
+              <p className="mt-3"><b>{flats.length}</b> flats · <b>{full}</b> occupied · <b>{flats.length - full}</b> vacant</p>
+              <p className="mt-3 font-semibold">Open →</p>
+            </Link>
+          );
+        })}
+      </div>
     </DashboardLayout>
   );
 }
