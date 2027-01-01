@@ -11,6 +11,12 @@ const MENU = {
   tenant: [['⌂', 'Overview'], ['◉', 'Send reading'], ['₹', 'Bill history'], ['▢', 'Chat']],
 };
 
+// Menu items that have a page.
+const PAGES: Record<'owner' | 'tenant', Record<string, string>> = {
+  owner: { Buildings: 'buildings', Tenants: 'tenants', 'Meter readings': 'readings', 'Bills & rent': 'bills', Chat: 'chat' },
+  tenant: { Chat: 'chat' },
+};
+
 export default function DashShell({ role, children }: { role: 'owner' | 'tenant'; children: React.ReactNode }) {
   const { profile, loading, signOut } = useAuth();
   const path = usePathname();
@@ -30,7 +36,7 @@ export default function DashShell({ role, children }: { role: 'owner' | 'tenant'
       <nav className="dash-side" aria-label="Dashboard menu">
         <div className="dash-item dash-logo"><i>▥</i><span>peyren</span></div>
         {MENU[role].map(([icon, label], i) => {
-          const href = i === 0 ? home : role === 'owner' ? ({ Buildings: 'buildings', Tenants: 'tenants', 'Meter readings': 'readings', 'Bills & rent': 'bills' } as Record<string, string>)[label] ? `${home}/${({ Buildings: 'buildings', Tenants: 'tenants', 'Meter readings': 'readings', 'Bills & rent': 'bills' } as Record<string, string>)[label]}` : '' : '';
+          const href = i === 0 ? home : PAGES[role][label] ? `${home}/${PAGES[role][label]}` : '';
           const on = i === 0 ? path === home || path.endsWith('/overview') : path.startsWith(href);
           return href ? (
             <Link key={label} href={href} className={`dash-item ${on ? 'on' : ''}`}><i>{icon}</i><span>{label}</span></Link>
