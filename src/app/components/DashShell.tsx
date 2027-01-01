@@ -14,7 +14,7 @@ const MENU = {
 // Menu items that have a page.
 const PAGES: Record<'owner' | 'tenant', Record<string, string>> = {
   owner: { Buildings: 'buildings', Tenants: 'tenants', 'Meter readings': 'readings', 'Bills & rent': 'bills', Chat: 'chat' },
-  tenant: { Chat: 'chat' },
+  tenant: { 'Send reading': 'reading', 'Bill history': 'bills', Chat: 'chat' },
 };
 
 export default function DashShell({ role, children }: { role: 'owner' | 'tenant'; children: React.ReactNode }) {
