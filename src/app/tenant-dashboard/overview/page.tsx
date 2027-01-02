@@ -74,13 +74,24 @@ export default function TenantOverview() {
   const a = data?.active;
   return (
     <>
-      <h1>Hello, {profile?.full_name?.split(' ')[0]}.</h1>
+      <div className="hello">
+        <div>
+          <small>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small>
+          <h1>Hello, {profile?.full_name?.split(' ')[0]}.</h1>
+          <p>{!data ? 'Loading your home…' : !data.active ? 'Let’s get you into your flat.' : data.due ? `${inr(data.due)} is waiting to be paid.` : 'No pending bills.'}</p>
+        </div>
+        {data?.active && (
+          <div className="flex flex-wrap gap-3">
+            <Link className="btn" href="/tenant-dashboard/reading">Send reading</Link>
+            <Link className="btn alt" href="/tenant-dashboard/chat">Chat with owner</Link>
+          </div>
+        )}
+      </div>
       {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
-      {!data && !error && <p className="mt-6">Loading…</p>}
 
       {a && (
         <>
-          <p>{a.label}</p>
+          <h3 className="mt-8">{a.label}</h3>
           <div className="clay-grid mt-6">
             <div className="clay"><small>Monthly rent</small><b className="block text-3xl">{inr(a.flat?.rent_amount)}</b></div>
             <Link href="/tenant-dashboard/bills" className={`clay ${data.due ? 'due' : 'full'}`}><small>Pending bills</small><b className="block text-3xl">{inr(data.due)}</b></Link>
