@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
-import SettingsPanel from '@/app/components/ui/SettingsPanel';
+import Settings from '@/app/components/Settings';
 import PhoneVerificationOnboarding from '@/app/components/auth/PhoneVerificationOnboarding';
 
 const MENU = {
@@ -20,8 +20,26 @@ const PAGES: Record<'owner' | 'tenant', Record<string, string>> = {
 export default function DashShell({ role, children }: { role: 'owner' | 'tenant'; children: React.ReactNode }) {
   const { profile, loading, signOut } = useAuth();
   const path = usePathname();
+  const [win, setWin] = useState<{ x: number; y: number } | null>(null);
+  const [closing, setClosing] = useState(false);
+
+  // The settings window grows out of the button and shrinks back into it.
+  const openSettings = (button: HTMLElement) => {
+    const icon = (button.querySelector('i') ?? button).getBoundingClientRect();
+    setClosing(false);
+    setWin({ x: icon.left + icon.width / 2 - window.innerWidth / 2, y: icon.top + icon.height / 2 - window.innerHeight / 2 });
+  };
+  const closeSettings = () => {
+    setClosing(true);
+    setTimeout(() => setWin(null), 420);
+  };
+  useEffect(() => {
+    if (!win) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && closeSettings();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [win]);
   const router = useRouter();
-  const [settings, setSettings] = useState(false);
   const home = `/${role}-dashboard`;
 
   // Send signed-out visitors to log in, and each role to its own dashboard.
@@ -46,11 +64,18 @@ export default function DashShell({ role, children }: { role: 'owner' | 'tenant'
             </button>
           );
         })}
-        <button type="button" className="dash-item dash-end" onClick={() => setSettings(true)}><i>⚙</i><span>Settings</span></button>
+        <button type="button" className={`dash-item dash-end ${win ? 'on' : ''}`} aria-haspopup="dialog" onClick={(e) => openSettings(e.currentTarget)}><i>⚙</i><span>Settings</span></button>
         <button type="button" className="dash-item" onClick={async () => { await signOut(); router.replace('/login'); }}><i>⇥</i><span>Log out</span></button>
       </nav>
       <div className="dash-main">{children}</div>
-      {settings && <SettingsPanel open={true} onClose={() => setSettings(false)} role={role} />}
+      {win && (
+        <div className={`clay-back set-back ${closing ? 'closing' : ''}`} onClick={closeSettings}>
+          <div className="clay clay-win set-win" role="dialog" aria-modal="true" aria-label="Settings" style={{ '--x': `${win.x}px`, '--y': `${win.y}px` } as React.CSSProperties} onClick={(e) => e.stopPropagation()}>
+            <button type="button" autoFocus className="clay-chip set-close" aria-label="Close settings" onClick={closeSettings}>✕</button>
+            <Settings role={role} />
+          </div>
+        </div>
+      )}
       <PhoneVerificationOnboarding />
     </div>
   );
