@@ -1869,3 +1869,25 @@
 .bar { height: 10px; border-radius: 10px; background: #f1e1d1; overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 10px; background: #e06b39; transition: width .8s; }
 @media (max-width: 1000px) { .over-two { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .dash-main > *, .hello, .ring { animation: none !important; } }
+
+/* Bento grid */
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 20px; margin-top: 22px; }
+.bento > .clay { min-width: 0; transition: translate .25s; animation: rise .6s cubic-bezier(.16, 1, .3, 1) backwards; }
+.bento > .clay:hover { translate: 0 -4px; }
+.bento > :nth-child(2) { animation-delay: .05s; } .bento > :nth-child(3) { animation-delay: .1s; } .bento > :nth-child(n+4) { animation-delay: .15s; }
+.b-big { grid-column: span 2; grid-row: span 2; display: flex !important; flex-direction: column; }
+.b-wide { grid-column: 1 / -1; }
+.b-bars { flex: 1; min-height: 170px; display: flex; gap: 12px; margin-top: 14px; }
+.b-bars > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; font-size: 12px; }
+.b-bars > div > span { width: 100%; max-width: 46px; min-height: 4px; max-height: calc(100% - 44px); display: flex; flex-direction: column-reverse; border-radius: 12px 12px 5px 5px; overflow: hidden; transform-origin: bottom; animation: grow 1s cubic-bezier(.16, 1, .3, 1) backwards; }
+@keyframes grow { from { transform: scaleY(0); } }
+.b-key { font-size: 12px; margin-top: 6px; } .b-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 5px 0 8px; }
+.b-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 8px; margin-top: 12px; max-height: 150px; overflow-y: auto; }
+.b-map span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; font-size: 11px; font-weight: 700; background: #f1e1d1; }
+.b-map span.ok { background: #bfe3d2; } .b-map span.due { background: #f6bd98; }
+.b-split { display: flex; height: 12px; margin: 12px 0; border-radius: 10px; overflow: hidden; background: #f1e1d1; }
+@media (max-width: 1100px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .bento { grid-template-columns: minmax(0, 1fr); } .b-big { grid-column: auto; grid-row: auto; } }
+@media (prefers-reduced-motion: reduce) { .bento > .clay, .b-bars > div > span { animation: none !important; } }
+
+.bento > .b-strip { grid-column: 1 / -1; }

@@ -1,9 +1,10 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import Bars from '@/app/components/Bars';
 import { useAuth } from '@/lib/auth-context';
 import { getSupabase } from '@/lib/supabase';
-import { check, inr } from '@/lib/owner-data';
+import { check, inr, monthName } from '@/lib/owner-data';
 import { myHome } from '@/lib/tenant-data';
 
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf' };
@@ -25,11 +26,16 @@ export default function TenantOverview() {
       const home = await myHome(profile.id);
       const requests = check(await db.from('join_requests').select('status,govt_id_url,created_at').eq('tenant_auth_id', profile.id).order('created_at', { ascending: false }));
       let due = 0, reading = null;
+      let bills: any[] = [], units: any[] = [];
       if (home.active) {
         due = check(await db.from('bills').select('total_amount').eq('tenancy_id', home.active.id).eq('status', 'pending')).reduce((s: number, b: any) => s + Number(b.total_amount), 0);
-        reading = check(await db.from('electricity_meters').select('reading_value').eq('tenancy_id', home.active.id).order('submitted_at', { ascending: false }).limit(1))[0];
+        const reads = check(await db.from('electricity_meters').select('reading_value,reading_month,submitted_at').eq('tenancy_id', home.active.id).neq('reading_status', 'missed').order('submitted_at'));
+        reading = reads[reads.length - 1];
+        // Units used = difference between one reading and the one before it.
+        units = reads.slice(1).map((r: any, i: number) => ({ label: monthName(r.reading_month).split(' ')[0], values: [Math.max(0, Number(r.reading_value) - Number(reads[i].reading_value))] })).slice(-6);
+        bills = check(await db.from('bills').select('*').eq('tenancy_id', home.active.id).order('month', { ascending: false }).limit(4));
       }
-      setData({ ...home, due, reading, request: requests.find((r: any) => !r.govt_id_url?.startsWith('move-out:')) });
+      setData({ ...home, due, reading, bills, units, request: requests.find((r: any) => !r.govt_id_url?.startsWith('move-out:')) });
     } catch (e: any) {
       setError(e.message);
     }
@@ -92,11 +98,31 @@ export default function TenantOverview() {
       {a && (
         <>
           <h3 className="mt-8">{a.label}</h3>
-          <div className="clay-grid mt-6">
-            <div className="clay"><small>Monthly rent</small><b className="block text-3xl">{inr(a.flat?.rent_amount)}</b></div>
-            <Link href="/tenant-dashboard/bills" className={`clay ${data.due ? 'due' : 'full'}`}><small>Pending bills</small><b className="block text-3xl">{inr(data.due)}</b></Link>
-            <Link href="/tenant-dashboard/reading" className="clay"><small>Latest meter reading</small><b className="block text-3xl">{data.reading?.reading_value ?? '–'}</b></Link>
-            <div className="clay"><small>Electricity rate</small><b className="block text-3xl">{inr(a.building?.rate_per_unit)}<small> /unit</small></b></div>
+          <div className="bento">
+            <div className="clay b-big">
+              <h3>Electricity units used</h3>
+              <Bars colors={['#e06b39']} format={(n) => String(Math.round(n))} data={data.units} />
+            </div>
+            <Link href="/tenant-dashboard/bills" className="clay">
+              <h3>Latest bill</h3>
+              {data.bills[0] ? (
+                <>
+                  <b className="block text-3xl mt-2">{inr(data.bills[0].total_amount)}</b>
+                  <span className="b-split"><i style={{ flexGrow: Number(data.bills[0].rent_amount), background: '#36baba' }} /><i style={{ flexGrow: Number(data.bills[0].electricity_charge), background: '#e06b39' }} /></span>
+                  <small className="block">Rent {inr(data.bills[0].rent_amount)} · Power {inr(data.bills[0].electricity_charge)}</small>
+                </>
+              ) : <p className="mt-2">No bills yet.</p>}
+            </Link>
+            <div className="clay">
+              <h3>Recent bills</h3>
+              {!data.bills.length && <p className="mt-2">Nothing to show.</p>}
+              {data.bills.slice(0, 4).map((b: any) => (
+                <p key={b.id} className="flex justify-between gap-2 py-1"><span>{monthName(b.month)}</span><span>{inr(b.total_amount)} <span className="clay-tag">{b.status}</span></span></p>
+              ))}
+            </div>
+            <div className="clay"><small>Monthly rent</small><b className="block text-3xl">{inr(a.flat?.rent_amount)}</b><small>{inr(a.building?.rate_per_unit)} per unit of power</small></div>
+            <Link href="/tenant-dashboard/reading" className="clay full"><small>Latest meter reading</small><b className="block text-3xl">{data.reading?.reading_value ?? '–'}</b><small>Send a reading →</small></Link>
+            <Link href="/tenant-dashboard/bills" className={`clay b-strip ${data.due ? 'due' : 'full'}`}><small>Pending bills</small><b className="block text-3xl">{inr(data.due)}</b><small>{data.due ? 'Tap to view' : 'All clear'}</small></Link>
           </div>
         </>
       )}

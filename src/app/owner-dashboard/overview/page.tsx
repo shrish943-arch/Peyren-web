@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Bars from '@/app/components/Bars';
 import { useAuth } from '@/lib/auth-context';
 import { getSupabase } from '@/lib/supabase';
 import { check, ownerFlats, inr, thisMonth, monthName } from '@/lib/owner-data';
@@ -18,9 +19,10 @@ export default function OverviewPage() {
       const flats = await ownerFlats(profile.id);
       const ids = flats.map((f: any) => f.id);
       const buildings = check(await db.from('buildings').select('id,name,city,floors(flats(id,status))').eq('owner_id', profile.id));
-      const bills = ids.length ? check(await db.from('bills').select('month,status,total_amount').in('flat_id', ids)) : [];
+      const bills = ids.length ? check(await db.from('bills').select('flat_id,month,status,total_amount').in('flat_id', ids)) : [];
       const requests = buildings.length ? check(await db.from('join_requests').select('id,full_name,govt_id_url').in('building_id', buildings.map((b: any) => b.id)).eq('status', 'pending')) : [];
-      setD({ flats, buildings, bills, requests: requests.filter((r: any) => !r.govt_id_url?.startsWith('move-out:')) });
+      const reads = ids.length ? check(await db.from('electricity_meters').select('flat_id').in('flat_id', ids).gte('reading_month', `${month}-01`).neq('reading_status', 'missed')) : [];
+      setD({ readIds: reads.map((r: any) => r.flat_id), flats, buildings, bills, requests: requests.filter((r: any) => !r.govt_id_url?.startsWith('move-out:')) });
     })().catch((e) => setError(e.message));
   }, [profile]);
 
@@ -48,25 +50,38 @@ export default function OverviewPage() {
       {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
       {d && (
         <>
-          <div className="clay-grid mt-6">
-            {[
-              ['Buildings', d.buildings.length, 'Your properties', '/owner-dashboard/buildings', ''],
-              ['Flats occupied', `${occupied} / ${d.flats.length}`, `${d.flats.length - occupied} vacant`, '/owner-dashboard/buildings', 'full'],
-              ['Pending amount', inr(sum(pending)), `${pending.length} bill(s)`, '/owner-dashboard/bills', 'due'],
-              ['Requests', d.requests.length, 'Waiting for approval', '/owner-dashboard/tenants', ''],
-            ].map(([label, value, sub, href, tone]) => (
-              <Link key={String(label)} href={String(href)} className={`clay ${tone}`}>
-                <small>{label}</small><b className="block text-3xl mt-1">{value}</b><small>{sub}</small>
-              </Link>
-            ))}
-          </div>
-          <div className="over-two">
+          <div className="bento">
+            <div className="clay b-big">
+              <h3>Rent and power, last 6 months</h3>
+              <p className="b-key"><i style={{ background: '#36baba' }} />Collected <i style={{ background: '#e06b39' }} />Pending</p>
+              <Bars
+                colors={['#36baba', '#e06b39']}
+                format={inr}
+                data={Array.from(new Set<string>(d.bills.map((b: any) => b.month.slice(0, 7)))).sort().slice(-6).map((m) => {
+                  const a = d.bills.filter((b: any) => b.month.slice(0, 7) === m);
+                  return { label: monthName(m).split(' ')[0], values: [sum(a.filter((b: any) => b.status === 'paid')), sum(a.filter((b: any) => b.status !== 'paid'))] };
+                })}
+              />
+            </div>
             <div className="clay text-center">
-              <h3>{monthName(month)} collection</h3>
-              <div className="ring" style={{ '--p': `${pct}%` } as React.CSSProperties}><span><b className="text-3xl">{sum(now) ? `${pct}%` : '–'}</b><small>{sum(now) ? 'collected' : 'no bills yet'}</small></span></div>
-              <p>{inr(sum(now.filter((b: any) => b.status === 'paid')))} of {inr(sum(now))}</p>
+              <h3>{monthName(month)}</h3>
+              <div className="ring" style={{ '--p': `${pct}%` } as React.CSSProperties}><span><b className="text-2xl">{sum(now) ? `${pct}%` : '–'}</b><small>{sum(now) ? 'collected' : 'no bills yet'}</small></span></div>
             </div>
             <div className="clay">
+              <h3>Flat map</h3>
+              <div className="b-map">
+                {d.flats.map((f: any) => {
+                  const state = !f.occupied ? 'vacant' : pending.some((b: any) => b.flat_id === f.id) ? 'due' : 'ok';
+                  return <span key={f.id} className={state} title={`Flat ${f.flat_number}: ${state === 'ok' ? 'no dues' : state}`}>{f.flat_number}</span>;
+                })}
+              </div>
+              <p className="b-key"><i style={{ background: '#bfe3d2' }} />Paid up <i style={{ background: '#f6bd98' }} />Due <i style={{ background: '#f1e1d1' }} />Vacant</p>
+              <small>{occupied} of {d.flats.length} occupied</small>
+            </div>
+            <Link href="/owner-dashboard/bills" className="clay due"><small>Pending amount</small><b className="block text-3xl">{inr(sum(pending))}</b><small>{pending.length} bill(s)</small></Link>
+            <Link href="/owner-dashboard/tenants" className="clay"><small>Join requests</small><b className="block text-3xl">{d.requests.length}</b><small>Waiting for approval</small></Link>
+            <Link href="/owner-dashboard/readings" className="clay full b-strip"><small>Readings awaited</small><b className="block text-3xl">{d.flats.filter((f: any) => f.occupied && !d.readIds.includes(f.id)).length}</b><small>{monthName(month)}</small></Link>
+            <div className="clay b-wide">
               <h3>Your buildings</h3>
               {!d.buildings.length && <p className="mt-3">No buildings yet. <Link href="/owner-dashboard/buildings?add=1" className="underline">Add your first one</Link>.</p>}
               {d.buildings.map((b: any) => {
